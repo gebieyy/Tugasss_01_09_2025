@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+        <title>Membuat Game Snake Dengan HTML5 dan JQuery</title>    
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+            body {
+                background-color: #FFDDF4; /* Light Pink Background */
+                font-family: 'Press Start 2P', cursive;
+                color: #442B48; /* Dark Purple */
+                text-align: center;
+                margin-top: 30px;
+            }
+            h1 {
+                font-size: 24px;
+                text-shadow: 3px 3px 0px #F8A1D1; /* Pink Shadow */
+            }
+            canvas {
+                background: #FDFDFF; /* White */
+                border: 4px solid #442B48; /* Dark Purple Border */
+                box-shadow: 8px 8px 0px #F8A1D1; /* Pink Shadow */
+            }
+        </style>
+    </head>
+ 
+    <body>
+        <h1>💖 Pixel Snake! 💖</h1>
+        <canvas id="ruang" width="450" height="450"></canvas>
+ 
+ 
+        <script type="text/javascript">
+            $(document).ready(function() {
+ 
+              // deklarasi
+              var ruang = $("#ruang")[0];
+              var ctx = ruang.getContext("2d");
+              var lebar = $("#ruang").width();
+              var tinggi = $("#ruang").height();
+ 
+              var cw = 15; // Ukuran cell lebih besar
+              var tekan ;
+              var makanan;
+              var nilai;
+              var foodEmojis = ['🍓', '🍒', '🍎', '🍇', '🍉', '🍩', '🍭', '💖'];
+              var ghostAnimation = { active: false, x: 0, y: 0 };
+              var ghostTimer;
+ 
+              //membuat cell aray untuk membuat ular
+              var array_ular; 
+ 
+              function init() {
+                tekan = "right"; //default direction
+                create_snake();
+                create_makanan(); //membuat makanan untuk ular
+                //nilai game
+                nilai = 0;
+ 
+                if (typeof game_loop != "undefined") clearInterval(game_loop);
+                game_loop = setInterval(paint, 120); // Kecepatan disesuaikan
+            }
+ 
+            init();
+ 
+              // membuat ular
+              function create_snake() {
+                // menetapkan jumlah panjang awal ular
+                var length = 4; //panjang ular default
+                array_ular = [];
+                for (var i = length - 1; i >= 0; i--) {
+                  //membuat ular horizontal mulai dari arah kiri
+                  array_ular.push({ x: i, y: 0 });
+              }
+            }
+ 
+              //membuat makanan untuk ular
+              function create_makanan() {
+                makanan = {
+                  x: Math.round(Math.random() * (lebar - cw) / cw),
+                  y: Math.round(Math.random() * (tinggi - cw) / cw),
+                  emoji: foodEmojis[Math.floor(Math.random() * foodEmojis.length)]
+              };
+            }
+ 
+              //pengaturan
+              function paint() {
+                // warna background canvas
+                ctx.fillStyle = "#FDFDFF";
+                ctx.fillRect(0, 0, lebar, tinggi);    
+                ctx.strokeStyle = "#442B48";
+                ctx.strokeRect(0, 0, lebar, tinggi);
+ 
+                //membuat pergerakan untuk ular
+                var nx = array_ular[0].x;
+                var ny = array_ular[0].y;
+                if (tekan == "right") nx++;
+                else if (tekan == "left") nx--;
+                else if (tekan == "up") ny--;
+                else if (tekan == "down") ny++;
+ 
+                //memeriksa tabrakan
+                if (
+                  nx < 0 ||
+                  nx >= lebar / cw ||
+                  ny < 0 ||
+                  ny >= tinggi / cw ||
+                  cek_tabrakan(nx, ny, array_ular)
+                  ){
+ 
+                //restart game
+                init();
+                return;
+                }
+ 
+                //cek jika ular kena makanan/memakan makanan
+                if(nx == makanan.x && ny == makanan.y){
+ 
+                  var ekor = { x: nx, y: ny };
+                  nilai++;
+                  
+                  // Tampilkan animasi hantu di lokasi buah
+                  showGhostAnimation(makanan.x, makanan.y);
+
+                  //membuat makanan yang baru
+                  create_makanan();
+                  
+              } else {
+                  var ekor = array_ular.pop();
+                  ekor.x = nx;
+                  ekor.y = ny;
+              }
+ 
+              array_ular.unshift(ekor);
+ 
+              for (var i = 0; i < array_ular.length; i++) {
+                  var c = array_ular[i];
+                  if (i == 0) {
+                      paint_cell(c.x, c.y, '👻'); // Kepala ular
+                  } else {
+                      paint_cell(c.x, c.y, '🟢'); // Badan ular
+                  }
+              }
+ 
+              paint_cell(makanan.x, makanan.y, makanan.emoji);    
+ 
+              // Gambar animasi hantu jika aktif
+              if (ghostAnimation.active) {
+                  paint_cell(ghostAnimation.x, ghostAnimation.y, '👻', 24);
+              }
+
+                //membuat penilaian skor
+                ctx.font = "14px 'Press Start 2P'";
+                ctx.fillStyle = "#442B48";
+                var nilai_text = "⭐ SKOR: " + nilai;
+                ctx.fillText(nilai_text, 15, tinggi - 15);
+            }
+ 
+            // Menggambar sel dengan emoji
+            function paint_cell(x, y, emoji, size) {
+                var fontSize = size || (cw + 2);
+                ctx.font = fontSize + "px Arial";
+                ctx.textBaseline = 'middle';
+                ctx.textAlign = 'center';
+                ctx.fillText(emoji, x * cw + cw / 2, y * cw + cw / 2);
+            }
+
+            // Fungsi untuk menampilkan animasi hantu
+            function showGhostAnimation(x, y) {
+                ghostAnimation.active = true;
+                ghostAnimation.x = x;
+                ghostAnimation.y = y;
+
+                // Hapus timer sebelumnya jika ada
+                clearTimeout(ghostTimer);
+
+                // Sembunyikan animasi setelah 400ms
+                ghostTimer = setTimeout(function() {
+                    ghostAnimation.active = false;
+                }, 400);
+            }
+ 
+            function cek_tabrakan(x, y, array) {
+                for (var i = 0; i < array.length; i++) {
+                  if (array[i].x == x && array[i].y == y) return true;
+              }
+              return false;
+            }
+ 
+              //kontrol ular dengan keyboard
+              $(document).keydown(function(e) {
+                var key = e.which;
+                if (key == "37" && tekan != "right") tekan = "left";
+                else if (key == "38" && tekan != "down") tekan = "up";
+                else if (key == "39" && tekan != "left") tekan = "right";
+                else if (key == "40" && tekan != "up") tekan = "down";
+            });
+            });
+ 
+            </script>
+ 
+ 
+        </body>
+</html>

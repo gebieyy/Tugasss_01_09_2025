@@ -1,0 +1,67 @@
+<html>
+<head>
+<title>Menghitung Luas dan Keliling Persegi Panjang</title>
+<script type="text/javascript">
+     function hitungluaskeliling(){
+        sisi=document.getElementById("sisi").value;
+     luas=sisi*sisi;
+     keliling=(4*sisi);
+     document.getElementById("luas").value=luas;
+     document.getElementById("keliling").value=keliling;
+    }
+</script>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+    table {
+        border-collapse: collapse;
+    }
+    td {
+        padding: 8px;
+    }
+    input[type="text"] {
+        width: 100px;
+        padding: 5px;
+    }
+    input[type="button"] {
+        padding: 5px 10px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+    input[type="button"]:hover {
+        background-color: #45a049;
+    }   
+</style>
+</head>
+<body>
+   <form>
+    <h4>Menghitung Luas dan keliling Persegi </h4>
+      <table>
+         <tr>
+              <td>Sisi</td>
+              <td>:</td>
+              <td><input type="text" id="sisi" name="sisi"></td>
+         </tr>
+          <tr>
+              <td>Luas</td>
+              <td>:</td>
+              <td><input type="text"  id="luas" name="luas" disabled="true" size="5"></td>
+         </tr>
+          <tr>
+              <td>Keliling</td>
+              <td>:</td>
+              <td><input type="text"  id="keliling" name="keliling" disabled="true" size="5"></td>
+         </tr>
+         <tr>
+              <td></td>
+              <td></td>
+              <td><input type="button" value="hitung luas keliling" onClick="hitungluaskeliling()"></td>
+         </tr>
+        </table>
+    </form>
+</body>
+</html>

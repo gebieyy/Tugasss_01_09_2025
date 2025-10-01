@@ -1,0 +1,191 @@
+<html>
+<head>
+<title>Menghitung Luas dan Keliling Lingkaran</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #0A192F; /* Navy Background */
+        color: #CCD6F6; /* Light text color */
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        box-sizing: border-box;
+    }
+    .container {
+        width: 100%;
+        max-width: 800px;
+    }
+    .content-wrapper {
+        display: flex;
+        gap: 24px;
+        margin-top: 24px;
+        align-items: flex-start;
+    }
+    form {
+        background: #172A45; /* Lighter Navy */
+        padding: 24px 32px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        flex: 1;
+    }
+    h4 {
+        text-align: center;
+        margin-top: 0;
+        margin-bottom: 24px;
+        color: #E6F1FF; /* Brightest text */
+        font-size: 1.4em;
+        letter-spacing: 1px;
+    }
+    table {
+        width: 100%;
+    }
+    td {
+        padding: 8px 4px;
+    }
+    input[type="text"] {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #303C55;
+        border-radius: 4px;
+        box-sizing: border-box;
+        background: #0A192F;
+        color: #CCD6F6;
+    }
+    input[type="text"]:disabled {
+        background: #112240;
+        color: #8892B0;
+    }
+    input[type="button"] {
+        background: #64FFDA; /* Accent Color (Cyan) */
+        color: #0A192F; /* Dark text for contrast */
+        border: none;
+        padding: 10px 18px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 1em;
+        font-weight: bold;
+        transition: background 0.2s;
+        width: 100%;
+    }
+    input[type="button"]:hover {
+        background: #A7FFF6;
+    }
+    .rumus {
+        background: #172A45;
+        padding: 12px 18px;
+        border-radius: 6px;
+        font-size: 1em;
+        color: #CCD6F6;
+        border-left: 3px solid #64FFDA;
+    }
+    .canvas-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    canvas {
+        background: #172A45;
+        border-radius: 8px;
+    }
+    @media (max-width: 768px) {
+        .content-wrapper {
+            flex-direction: column;
+        }
+    }
+</style>
+<script type="text/javascript">
+    function hitungLingkaran() {
+        var r = parseFloat(document.getElementById("jari").value);
+
+        if (isNaN(r) || r <= 0) {
+            alert("Harap masukkan angka positif yang valid untuk jari-jari.");
+            return;
+        }
+
+        var luas = Math.PI * r * r;
+        var keliling = 2 * Math.PI * r;
+
+        document.getElementById("luas").value = luas.toFixed(2);
+        document.getElementById("keliling").value = keliling.toFixed(2);
+
+        drawLingkaran(r);
+    }
+
+    function drawLingkaran(r) {
+        var canvas = document.getElementById("myCanvas");
+        var ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        var centerX = canvas.width / 2;
+        var centerY = canvas.height / 2;
+        
+        // Skala agar muat di canvas
+        var radius = Math.min(centerX - 20, centerY - 20);
+
+        // gambar lingkaran
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+        ctx.fillStyle = "rgba(100, 255, 218, 0.1)"; // Transparent Accent Fill
+        ctx.fill();
+        ctx.strokeStyle = "#64FFDA"; // Accent Color
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // gambar garis jari-jari
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(centerX + radius, centerY);
+        ctx.stroke();
+
+        // label
+        ctx.fillStyle = "#CCD6F6";
+        ctx.font = "14px Arial";
+        ctx.fillText("r", centerX + radius/2 - 5, centerY - 5);
+    }
+</script>
+</head>
+<body>
+    <div class="container">
+        <div class="rumus">
+            <b>Rumus Lingkaran:</b><br>
+            Luas = π × r²<br>
+            Keliling = 2 × π × r
+        </div>
+        <div class="content-wrapper">
+            <form>
+                <h4>Kalkulator Lingkaran</h4>
+                <table>
+                    <tr>
+                        <td>Jari-jari (r)</td>
+                        <td>:</td>
+                        <td><input type="text" id="jari" name="jari" placeholder="contoh: 10"></td>
+                    </tr>
+                    <tr>
+                        <td>Luas</td>
+                        <td>:</td>
+                        <td><input type="text" id="luas" name="luas" disabled="true"></td>
+                    </tr>
+                    <tr>
+                        <td>Keliling</td>
+                        <td>:</td>
+                        <td><input type="text" id="keliling" name="keliling" disabled="true"></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" style="padding-top: 16px;">
+                            <input type="button" value="Hitung" onClick="hitungLingkaran()">
+                        </td>
+                    </tr>
+                </table>
+            </form>
+            <div class="canvas-container">
+                <h4>Visualisasi</h4>
+                <canvas id="myCanvas" width="350" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Pengetahuan Umum Futuristik</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&family=Orbitron:wght@700&display=swap');
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: radial-gradient(circle at top, #1e3c72, #2a5298);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+    }
+    .quiz-container {
+      background: rgba(0,0,0,0.7);
+      width: 90%;
+      max-width: 600px;
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 0 20px #00e6ff, 0 0 40px #00e6ff;
+      animation: fadeIn 1s ease-in-out;
+    }
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      margin-bottom: 20px;
+      font-size: 32px;
+      text-shadow: 0 0 10px #00e6ff;
+      letter-spacing: 2px;
+    }
+    .intro-text {
+      font-size: 18px;
+      margin: 20px 0;
+      color: #ccc;
+    }
+    #start-btn {
+      padding: 15px 30px;
+      border: none;
+      background: #00e6ff;
+      color: #111;
+      font-size: 18px;
+      font-family: 'Exo 2', sans-serif;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 0 15px #00e6ff;
+      transition: all 0.3s;
+    }
+    #start-btn:hover {
+      background: #fff;
+      transform: scale(1.1);
+      box-shadow: 0 0 25px #00e6ff;
+    }
+    #quiz {
+      display: none; /* Sembunyikan kuis pada awalnya */
+    }
+    .question {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .option {
+      background: #222;
+      border: 2px solid #00e6ff;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 16px;
+      color: #fff;
+      font-family: 'Exo 2', sans-serif;
+    }
+    .option:hover {
+      background: #00e6ff;
+      color: #000;
+      transform: scale(1.05);
+    }
+    #next-btn {
+      margin-top: 20px;
+      padding: 12px 25px;
+      border: none;
+      background: #ff006e;
+      color: white;
+      font-size: 16px;
+      font-family: 'Exo 2', sans-serif;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+      box-shadow: 0 0 10px #ff006e;
+      transition: all 0.3s;
+    }
+    #next-btn:hover {
+      background: #ff4fa3;
+      transform: scale(1.1);
+    }
+    #result {
+      font-size: 22px;
+      font-weight: bold;
+      margin-top: 20px;
+      text-shadow: 0 0 10px yellow;
+    }
+    .progress-bar {
+      width: 100%;
+      background: #444;
+      border-radius: 10px;
+      margin: 15px 0;
+      height: 15px;
+      overflow: hidden;
+    }
+    .progress {
+      height: 100%;
+      background: linear-gradient(90deg, #00e6ff, #ff00ff);
+      width: 0%;
+      transition: width 0.3s;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: scale(0.9);}
+      to {opacity: 1; transform: scale(1);}
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <div id="start-screen">
+      <h1>⚡ Quiz Futuristik ⚡</h1>
+      <p class="intro-text">Uji wawasanmu dengan menjawab serangkaian pertanyaan pengetahuan umum!</p>
+      <button id="start-btn">Mulai Quiz</button>
+    </div>
+    <div id="quiz">
+      <div class="progress-bar"><div class="progress" id="progress"></div></div>
+      <div class="question" id="question">Pertanyaan akan tampil di sini</div>
+      <div class="options" id="options"></div>
+      <button id="next-btn">Pertanyaan Selanjutnya</button>
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "Planet terbesar di tata surya kita adalah?",
+        options: ["Bumi", "Jupiter", "Mars", "Saturnus"],
+        answer: "Jupiter"
+      },
+      {
+        question: "Gunung tertinggi di dunia adalah?",
+        options: ["Kilimanjaro", "Elbrus", "Everest", "Denali"],
+        answer: "Everest"
+      },
+      {
+        question: "Siapa penemu lampu pijar?",
+        options: ["Nikola Tesla", "Thomas Alva Edison", "Albert Einstein", "Isaac Newton"],
+        answer: "Thomas Alva Edison"
+      },
+      {
+        question: "Negara manakah yang memiliki penduduk terbanyak di dunia per tahun 2023?",
+        options: ["India", "Cina", "Amerika Serikat", "Indonesia"],
+        answer: "India"
+      },
+      {
+        question: "Laut terbesar di dunia adalah?",
+        options: ["Laut Cina Selatan", "Laut Mediterania", "Samudra Pasifik", "Laut Karibia"],
+        answer: "Samudra Pasifik"
+      },
+      {
+        question: "Apa ibukota dari Australia?",
+        options: ["Sydney", "Melbourne", "Canberra", "Perth"],
+        answer: "Canberra"
+      },
+      {
+        question: "Siapakah penulis novel 'Laskar Pelangi'?",
+        options: ["Tere Liye", "Andrea Hirata", "Dewi Lestari", "Pramoedya Ananta Toer"],
+        answer: "Andrea Hirata"
+      },
+      {
+        question: "Berapa jumlah provinsi di Indonesia saat ini (per 2025)?",
+        options: ["34", "37", "38", "39"],
+        answer: "38"
+      },
+      {
+        question: "Unsur kimia apa yang dilambangkan dengan 'Au'?",
+        options: ["Perak", "Aluminium", "Emas", "Tembaga"],
+        answer: "Emas"
+      },
+      {
+        question: "Benua terluas di dunia adalah?",
+        options: ["Afrika", "Eropa", "Amerika", "Asia"],
+        answer: "Asia"
+      },
+      {
+        question: "Siapakah presiden pertama Republik Indonesia?",
+        options: ["Soeharto", "B.J. Habibie", "Soekarno", "Mohammad Hatta"],
+        answer: "Soekarno"
+      },
+      {
+        question: "Mata uang negara Jepang adalah?",
+        options: ["Won", "Yuan", "Yen", "Ringgit"],
+        answer: "Yen"
+      },
+      {
+        question: "Formula kimia untuk air adalah?",
+        options: ["CO2", "O2", "H2O", "NaCl"],
+        answer: "H2O"
+      },
+      {
+        question: "Dalam mitologi Yunani, siapa dewa laut?",
+        options: ["Zeus", "Hades", "Apollo", "Poseidon"],
+        answer: "Poseidon"
+      },
+      {
+        question: "Lukisan 'Mona Lisa' dilukis oleh?",
+        options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
+        answer: "Leonardo da Vinci"
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const startScreen = document.getElementById("start-screen");
+    const startBtn = document.getElementById("start-btn");
+    const quizElement = document.getElementById("quiz");
+    const questionElement = document.getElementById("question");
+    const optionsElement = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const resultElement = document.getElementById("result");
+    const progressElement = document.getElementById("progress");
+
+    startBtn.addEventListener("click", () => {
+      startScreen.style.display = "none";
+      quizElement.style.display = "block";
+      loadQuestion();
+    });
+
+    function loadQuestion() {
+      resetState();
+      let currentQuestion = questions[currentQuestionIndex];
+      questionElement.textContent = currentQuestion.question;
+
+      currentQuestion.options.forEach(option => {
+        const button = document.createElement("button");
+        button.textContent = option;
+        button.classList.add("option");
+        button.addEventListener("click", () => selectAnswer(option));
+        optionsElement.appendChild(button);
+      });
+
+      updateProgress();
+    }
+
+    function resetState() {
+      nextBtn.style.display = "none";
+      optionsElement.innerHTML = "";
+      resultElement.textContent = "";
+    }
+
+    function selectAnswer(selected) {
+      let currentQuestion = questions[currentQuestionIndex];
+      if (selected === currentQuestion.answer) {
+        score++;
+        resultElement.textContent = "✅ Benar!";
+        resultElement.style.color = "lime";
+      } else {
+        resultElement.textContent = "❌ Salah! Jawaban: " + currentQuestion.answer;
+        resultElement.style.color = "red";
+      }
+      
+      // Disable all options after an answer is selected
+      Array.from(optionsElement.children).forEach(button => {
+        button.disabled = true;
+        if (button.textContent === currentQuestion.answer) {
+          button.style.background = 'lime';
+          button.style.color = '#000';
+        } else if (button.textContent === selected) {
+          button.style.background = 'red';
+        }
+      });
+
+      nextBtn.style.display = "block";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < questions.length) {
+        loadQuestion();
+      } else {
+        showScore();
+      }
+    });
+
+    function updateProgress() {
+      let progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+      progressElement.style.width = progressPercent + "%";
+    }
+
+    function showScore() {
+      resetState();
+      questionElement.textContent = "🎉 Quiz Selesai!";
+      resultElement.textContent = `Skor Anda: ${score} dari ${questions.length}`;
+      resultElement.style.color = "yellow";
+      progressElement.style.width = "100%";
+      nextBtn.textContent = "Main Lagi";
+      nextBtn.style.display = "block";
+      nextBtn.removeEventListener("click", loadQuestion); // Hapus listener lama
+      nextBtn.addEventListener("click", () => location.reload());
+    }
+
+    // Jangan mulai kuis secara otomatis
+    // loadQuestion();
+  </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Menghitung Luas dan Keliling Bujur Sangkar</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0A192F; /* Navy Background */
+            color: #CCD6F6; /* Light text color */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+        .content-wrapper {
+            display: flex;
+            gap: 24px;
+            margin-top: 24px;
+            align-items: flex-start;
+        }
+        form {
+            background: #172A45; /* Lighter Navy */
+            padding: 24px 32px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            flex: 1;
+        }
+        h4 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 24px;
+            color: #E6F1FF; /* Brightest text */
+            font-size: 1.4em;
+            letter-spacing: 1px;
+        }
+        table {
+            width: 100%;
+        }
+        td {
+            padding: 8px 4px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #303C55;
+            border-radius: 4px;
+            box-sizing: border-box;
+            background: #0A192F;
+            color: #CCD6F6;
+        }
+        input[type="text"]:disabled {
+            background: #112240;
+            color: #8892B0;
+        }
+        input[type="button"] {
+            background: #64FFDA; /* Accent Color (Cyan) */
+            color: #0A192F; /* Dark text for contrast */
+            border: none;
+            padding: 10px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background 0.2s;
+            width: 100%;
+        }
+        input[type="button"]:hover {
+            background: #A7FFF6;
+        }
+        .rumus {
+            background: #172A45;
+            padding: 12px 18px;
+            border-radius: 6px;
+            font-size: 1em;
+            color: #CCD6F6;
+            border-left: 3px solid #64FFDA;
+        }
+        .canvas-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        canvas {
+            background: #172A45;
+            border-radius: 8px;
+        }
+        @media (max-width: 768px) {
+            .content-wrapper {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <script type="text/javascript">
+        function hitungBujurSangkar() {
+            let sisi = parseFloat(document.getElementById("sisi").value);
+
+            if (isNaN(sisi) || sisi <= 0) {
+                alert("Masukkan angka positif untuk sisi!");
+                return;
+            }
+
+            let luas = sisi * sisi;
+            let keliling = 4 * sisi;
+
+            document.getElementById("luas").value = luas.toFixed(2);
+            document.getElementById("keliling").value = keliling.toFixed(2);
+
+            drawBujurSangkar(sisi);
+        }
+
+        function drawBujurSangkar(sisi) {
+            let canvas = document.getElementById("myCanvas");
+            let ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            let margin = 40;
+            let maxSize = Math.min(canvas.width, canvas.height) - margin;
+            
+            let drawSize = Math.min(sisi, maxSize);
+            if (sisi > maxSize) {
+                drawSize = maxSize;
+            } else {
+                drawSize = sisi;
+            }
+
+            let startX = (canvas.width - drawSize) / 2;
+            let startY = (canvas.height - drawSize) / 2;
+
+            ctx.beginPath();
+            ctx.rect(startX, startY, drawSize, drawSize);
+            ctx.fillStyle = "rgba(100, 255, 218, 0.1)";
+            ctx.fill();
+            ctx.strokeStyle = "#64FFDA";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="rumus">
+            <b>Rumus Bujur Sangkar (Persegi):</b><br>
+            Luas = Sisi × Sisi<br>
+            Keliling = 4 × Sisi
+        </div>
+        <div class="content-wrapper">
+            <form>
+                <h4>Kalkulator Bujur Sangkar</h4>
+                <table>
+                    <tr>
+                        <td>Sisi</td>
+                        <td>:</td>
+                        <td><input type="text" id="sisi" name="sisi" placeholder="contoh: 10"></td>
+                    </tr>
+                    <tr>
+                        <td>Luas</td>
+                        <td>:</td>
+                        <td><input type="text" id="luas" name="luas" disabled></td>
+                    </tr>
+                    <tr>
+                        <td>Keliling</td>
+                        <td>:</td>
+                        <td><input type="text" id="keliling" name="keliling" disabled></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" style="padding-top: 16px;">
+                            <input type="button" value="Hitung" onclick="hitungBujurSangkar()">
+                        </td>
+                    </tr>
+                </table>
+            </form>
+            <div class="canvas-container">
+                <h4>Visualisasi</h4>
+                <canvas id="myCanvas" width="350" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
